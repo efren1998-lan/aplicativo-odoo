@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- VISTA DE ÁRBOL: Alertas -->
+        <record id="alert_list_view" model="ir.ui.view">
+            <field name="name">boiler.alert.tree</field>
+            <field name="model">boiler.alert</field>
+            <field name="arch" type="xml">
+                <tree string="Alertas" decoration-danger="severity == 'critical'" decoration-warning="severity in ['high', 'medium']">
+                    <field name="boiler_id"/>
+                    <field name="alert_type"/>
+                    <field name="severity"/>
+                    <field name="state"/>
+                    <field name="alert_datetime"/>
+                    <field name="assigned_to_id"/>
+                    <field name="is_critical"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- VISTA DE FORMULARIO: Alertas -->
+        <record id="alert_form_view" model="ir.ui.view">
+            <field name="name">boiler.alert.form</field>
+            <field name="model">boiler.alert</field>
+            <field name="arch" type="xml">
+                <form string="Alerta">
+                    <header>
+                        <button name="action_acknowledge" string="Reconocer" type="object" invisible="state != 'new'" class="oe_highlight"/>
+                        <button name="action_resolve" string="Marcar Resuelta" type="object" invisible="state not in ['acknowledged', 'in_progress']" class="oe_highlight"/>
+                        <button name="action_dismiss" string="Descartar" type="object" invisible="state not in ['new', 'acknowledged']" context="{'default_resolution_details': 'Falsa alarma'}"/>
+                        <field name="state" widget="statusbar" options="{'clickable': False}"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="alert_type" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="boiler_id" readonly="1"/>
+                                <field name="sensor_id" readonly="1"/>
+                                <field name="severity"/>
+                                <field name="is_critical" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="alert_datetime" readonly="1"/>
+                                <field name="assigned_to_id"/>
+                                <field name="acknowledged_datetime" readonly="1"/>
+                                <field name="resolved_datetime" readonly="1"/>
+                            </group>
+                        </group>
+                        <field name="description" nolabel="1" readonly="1"/>
+                        <notebook>
+                            <page string="Acción y Resolución">
+                                <group>
+                                    <group>
+                                        <field name="action_taken"/>
+                                        <field name="root_cause"/>
+                                    </group>
+                                    <group>
+                                        <field name="requires_maintenance"/>
+                                        <field name="related_maintenance_id"/>
+                                    </group>
+                                </group>
+                                <field name="resolution_details" nolabel="1" placeholder="Detalles de la resolución..."/>
+                            </page>
+                            <page string="Notificaciones">
+                                <group>
+                                    <field name="email_sent"/>
+                                    <field name="sms_sent"/>
+                                    <field name="push_notification_sent"/>
+                                </group>
+                            </page>
+                            <page string="Lectura Asociada">
+                                <field name="sensor_reading_id" nolabel="1" readonly="1"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_ids" widget="mail_thread"/>
+                        <field name="activity_ids" widget="mail_activity"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- VISTA DE BÚSQUEDA: Alertas -->
+        <record id="alert_search_view" model="ir.ui.view">
+            <field name="name">boiler.alert.search</field>
+            <field name="model">boiler.alert</field>
+            <field name="arch" type="xml">
+                <search string="Buscar Alertas">
+                    <field name="boiler_id"/>
+                    <field name="alert_type"/>
+                    <field name="severity"/>
+                    <field name="assigned_to_id"/>
+                    <separator/>
+                    <filter string="Nuevas" name="new_alerts" domain="[('state', '=', 'new')]"/>
+                    <filter string="Críticas" name="critical_alerts" domain="[('is_critical', '=', True)]"/>
+                    <filter string="Sin Resolver" name="unresolved" domain="[('state', 'in', ['new', 'acknowledged', 'in_progress'])]"/>
+                    <filter string="Asignadas a Mí" name="my_alerts" domain="[('assigned_to_id', '=', uid)]"/>
+                    <filter string="Este Mes" name="this_month" domain="[('alert_datetime', '>=', context_today().replace(day=1))]"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- ACCIÓN: Alertas -->
+        <record id="alert_action" model="ir.actions.act_window">
+            <field name="name">Alertas</field>
+            <field name="res_model">boiler.alert</field>
+            <field name="view_mode">tree,form</field>
+            <field name="context">{'search_default_new_alerts': 1}</field>
+        </record>
+    </data>
+</odoo>

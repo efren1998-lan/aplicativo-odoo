@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_boiler_user,boiler.boiler user,model_boiler_boiler,industrial_boiler_monitoring.group_boiler_user,1,1,1,0
+access_boiler_manager,boiler.boiler manager,model_boiler_boiler,industrial_boiler_monitoring.group_boiler_manager,1,1,1,1
+access_sensor_user,boiler.sensor user,model_boiler_sensor,industrial_boiler_monitoring.group_boiler_user,1,1,1,0
+access_sensor_manager,boiler.sensor manager,model_boiler_sensor,industrial_boiler_monitoring.group_boiler_manager,1,1,1,1
+access_sensor_reading_user,boiler.sensor.reading user,model_boiler_sensor_reading,industrial_boiler_monitoring.group_boiler_user,1,1,1,0
+access_sensor_reading_manager,boiler.sensor.reading manager,model_boiler_sensor_reading,industrial_boiler_monitoring.group_boiler_manager,1,1,1,1
+access_alert_user,boiler.alert user,model_boiler_alert,industrial_boiler_monitoring.group_boiler_user,1,1,1,0
+access_alert_manager,boiler.alert manager,model_boiler_alert,industrial_boiler_monitoring.group_boiler_manager,1,1,1,1
+access_maintenance_user,boiler.maintenance user,model_boiler_maintenance,industrial_boiler_monitoring.group_boiler_user,1,1,1,0
+access_maintenance_manager,boiler.maintenance manager,model_boiler_maintenance,industrial_boiler_monitoring.group_boiler_manager,1,1,1,1
+access_alert_config_user,boiler.alert.config user,model_boiler_alert_config,industrial_boiler_monitoring.group_boiler_user,1,0,0,0
+access_alert_config_manager,boiler.alert.config manager,model_boiler_alert_config,industrial_boiler_monitoring.group_boiler_manager,1,1,1,1
+access_maintenance_material_user,boiler.maintenance.material user,model_boiler_maintenance_material,industrial_boiler_monitoring.group_boiler_user,1,1,1,0
+access_maintenance_material_manager,boiler.maintenance.material manager,model_boiler_maintenance_material,industrial_boiler_monitoring.group_boiler_manager,1,1,1,1

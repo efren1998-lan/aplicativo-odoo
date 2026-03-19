@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- VISTA DE ÁRBOL: Lecturas de Sensores -->
+        <record id="sensor_reading_list_view" model="ir.ui.view">
+            <field name="name">boiler.sensor.reading.tree</field>
+            <field name="model">boiler.sensor.reading</field>
+            <field name="arch" type="xml">
+                <tree string="Lecturas de Sensores" decoration-danger="is_outlier" decoration-warning="triggered_alert">
+                    <field name="reading_datetime"/>
+                    <field name="sensor_id"/>
+                    <field name="value"/>
+                    <field name="unit"/>
+                    <field name="is_valid"/>
+                    <field name="is_outlier"/>
+                    <field name="triggered_alert"/>
+                    <field name="variance_percentage"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- VISTA DE FORMULARIO: Lecturas de Sensores -->
+        <record id="sensor_reading_form_view" model="ir.ui.view">
+            <field name="name">boiler.sensor.reading.form</field>
+            <field name="model">boiler.sensor.reading</field>
+            <field name="arch" type="xml">
+                <form string="Lectura de Sensor">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="sensor_id"/>
+                                <field name="boiler_id"/>
+                                <field name="reading_datetime"/>
+                                <field name="value"/>
+                                <field name="unit"/>
+                            </group>
+                            <group>
+                                <field name="source"/>
+                                <field name="is_valid"/>
+                                <field name="is_outlier"/>
+                                <field name="variance_percentage"/>
+                                <field name="triggered_alert"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="ambient_temperature"/>
+                                <field name="device_id"/>
+                            </group>
+                            <group>
+                                <field name="alert_id"/>
+                            </group>
+                        </group>
+                        <field name="operator_notes" nolabel="1" placeholder="Notas del operador..."/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- VISTA DE BÚSQUEDA: Lecturas -->
+        <!-- VISTA DE BÚSQUEDA: Lecturas -->
+<record id="sensor_reading_search_view" model="ir.ui.view">
+    <field name="name">boiler.sensor.reading.search</field>
+    <field name="model">boiler.sensor.reading</field>
+    <field name="arch" type="xml">
+        <search string="Buscar Lecturas">
+            <field name="sensor_id"/>
+            <field name="boiler_id"/>
+            <field name="reading_datetime"/>
+            <separator/>
+            <filter string="Hoy" name="today" 
+                domain="[('reading_datetime', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+            <filter string="Últimos 7 días" name="this_week" 
+                domain="[('reading_datetime', '&gt;=', (context_today() + relativedelta(days=-7)).strftime('%Y-%m-%d'))]"/>
+            <filter string="Valores Atípicos" name="outliers" 
+                domain="[('is_outlier', '=', True)]"/>
+            <filter string="Con Alertas" name="with_alerts" 
+                domain="[('triggered_alert', '=', True)]"/>
+            <group expand="0" string="Agrupar Por">
+                <filter string="Sensor" name="group_sensor" context="{'group_by': 'sensor_id'}"/>
+                <filter string="Caldera" name="group_boiler" context="{'group_by': 'boiler_id'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+        <!-- ACCIÓN: Lecturas -->
+        <record id="sensor_reading_action" model="ir.actions.act_window">
+            <field name="name">Lecturas de Sensores</field>
+            <field name="res_model">boiler.sensor.reading</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+    </data>
+</odoo>

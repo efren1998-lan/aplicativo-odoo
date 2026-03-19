@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- MENÚ PRINCIPAL -->
+        <menuitem id="menu_boiler_monitoring_root" 
+          name="Calderas Industriales" 
+          sequence="10"
+          groups="base.group_system,base.group_user"/>
+
+        
+        <!-- SUBMENU: Monitoreo -->
+        <menuitem id="menu_boiler_monitoring" name="Monitoreo" parent="menu_boiler_monitoring_root" sequence="10"/>
+        <menuitem id="menu_boiler" name="Calderas" parent="menu_boiler_monitoring" action="boiler_action" sequence="1"/>
+        <menuitem id="menu_sensor" name="Sensores" parent="menu_boiler_monitoring" action="sensor_action" sequence="2"/>
+        <menuitem id="menu_sensor_reading" name="Lecturas de Sensores" parent="menu_boiler_monitoring" action="sensor_reading_action" sequence="3"/>
+        
+        <!-- SUBMENU: Alertas y Mantenimiento -->
+        <menuitem id="menu_boiler_alerts_maintenance" name="Alertas y Mantenimiento" parent="menu_boiler_monitoring_root" sequence="20"/>
+        <menuitem id="menu_alert" name="Alertas" parent="menu_boiler_alerts_maintenance" action="alert_action" sequence="1"/>
+        <menuitem id="menu_maintenance" name="Mantenimiento" parent="menu_boiler_alerts_maintenance" action="maintenance_action" sequence="2"/>
+        
+        <!-- SUBMENU: Configuración (acciones pendientes de crear) -->
+        <!-- <menuitem id="menu_boiler_config" name="Configuración" parent="menu_boiler_monitoring_root" sequence="30"/> -->
+        <!-- <menuitem id="menu_alert_config" name="Configuración de Alertas" parent="menu_boiler_config" action="alert_config_action" sequence="1"/> -->
+        
+        <!-- SUBMENU: Reportes (acciones pendientes de crear) -->
+        <!-- <menuitem id="menu_boiler_reports" name="Reportes" parent="menu_boiler_monitoring_root" sequence="40"/> -->
+        <!-- <menuitem id="menu_boiler_report" name="Reporte de Calderas" parent="menu_boiler_reports" action="boiler_report_action" sequence="1"/> -->
+        <!-- <menuitem id="menu_sensor_reading_report" name="Reporte de Lecturas" parent="menu_boiler_reports" action="sensor_reading_report_action" sequence="2"/> -->
+    </data>
+</odoo>

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+Connecting to template1...
+  File "c:\Users\efren\Desktop\APLICATIVO ODOO\fix_db.py", line 27, in <module>
+    main()
+  File "c:\Users\efren\Desktop\APLICATIVO ODOO\fix_db.py", line 6, in main
+    conn = psycopg2.connect(dbname='postgres', user='postgres', password='12345', host='localhost', port='5432')
+  File "C:\Odoo17\venv\lib\site-packages\psycopg2\__init__.py", line 122, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+psycopg2.OperationalError

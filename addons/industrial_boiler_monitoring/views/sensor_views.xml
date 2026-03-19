@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- VISTA DE ÁRBOL: Sensores -->
+        <record id="sensor_list_view" model="ir.ui.view">
+            <field name="name">boiler.sensor.tree</field>
+            <field name="model">boiler.sensor</field>
+            <field name="arch" type="xml">
+                <tree string="Sensores" decoration-danger="state == 'error'" decoration-warning="state == 'maintenance'">
+                    <field name="name"/>
+                    <field name="boiler_id"/>
+                    <field name="sensor_type"/>
+                    <field name="unit_of_measure"/>
+                    <field name="last_reading_value"/>
+                    <field name="state"/>
+                    <field name="last_reading"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- VISTA DE FORMULARIO: Sensores -->
+        <record id="sensor_form_view" model="ir.ui.view">
+            <field name="name">boiler.sensor.form</field>
+            <field name="model">boiler.sensor</field>
+            <field name="arch" type="xml">
+                <form string="Sensor de Caldera">
+                    <header>
+                        <button name="test_connection" string="Probar Conexión" type="object" class="oe_highlight"/>
+                        <button name="schedule_next_calibration" string="Programar Calibración" type="object"/>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="Nombre del Sensor"/>
+                            </h1>
+                        </div>
+                        <notebook>
+                            <!-- Información Básica -->
+                            <page string="Información General">
+                                <group>
+                                    <group>
+                                        <field name="code"/>
+                                        <field name="boiler_id"/>
+                                        <field name="sensor_type"/>
+                                        <field name="unit_of_measure"/>
+                                    </group>
+                                    <group>
+                                        <field name="is_active"/>
+                                        <field name="min_value"/>
+                                        <field name="max_value"/>
+                                        <field name="accuracy"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Configuración IoT -->
+                            <page string="Configuración IoT">
+                                <group>
+                                    <group>
+                                        <field name="communication_protocol" required="1"/>
+                                        <field name="topic"/>
+                                        <field name="api_key" password="1"/>
+                                        <field name="connection_string"/>
+                                    </group>
+                                    <group>
+                                        <field name="device_id"/>
+                                        <field name="device_model"/>
+                                        <field name="serial_number"/>
+                                        <field name="firmware_version"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Calibración -->
+                            <page string="Calibración">
+                                <group>
+                                    <group>
+                                        <field name="last_calibration_date"/>
+                                        <field name="next_calibration_date"/>
+                                    </group>
+                                    <group>
+                                        <field name="manufacturer"/>
+                                        <field name="installation_date"/>
+                                    </group>
+                                </group>
+                                <field name="calibration_notes" nolabel="1" placeholder="Notas de calibración..."/>
+                            </page>
+
+                            <!-- Alertas -->
+                            <page string="Configuración de Alertas">
+                                <group>
+                                    <group>
+                                        <field name="enable_alerts"/>
+                                        <field name="alert_on_error"/>
+                                        <field name="low_battery_threshold"/>
+                                    </group>
+                                    <group>
+                                        <field name="alert_email"/>
+                                        <field name="alert_phone"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Estado -->
+                            <page string="Estado Actual">
+                                <group>
+                                    <group>
+                                        <field name="last_reading"/>
+                                        <field name="last_reading_value"/>
+                                    </group>
+                                    <group>
+                                        <field name="location"/>
+                                    </group>
+                                </group>
+                                <field name="notes" placeholder="Notas adicionales..."/>
+                            </page>
+
+                            <!-- Lecturas -->
+                            <page string="Últimas Lecturas">
+                                <field name="reading_ids" nolabel="1">
+                                    <tree limit="20">
+                                        <field name="reading_datetime"/>
+                                        <field name="value"/>
+                                        <field name="unit"/>
+                                        <field name="is_valid"/>
+                                        <field name="is_outlier"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- VISTA DE BÚSQUEDA: Sensores -->
+        <record id="sensor_search_view" model="ir.ui.view">
+            <field name="name">boiler.sensor.search</field>
+            <field name="model">boiler.sensor</field>
+            <field name="arch" type="xml">
+                <search string="Buscar Sensores">
+                    <field name="name"/>
+                    <field name="boiler_id"/>
+                    <field name="sensor_type"/>
+                    <separator/>
+                    <filter string="Activos" name="active_sensors" domain="[('is_active', '=', True)]"/>
+                    <filter string="Con Error" name="error_sensors" domain="[('state', '=', 'error')]"/>
+                    <filter string="Requieren Calibración" name="calibration_due" domain="[('next_calibration_date', '&lt;=', context_today())]"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- ACCIÓN: Sensores -->
+        <record id="sensor_action" model="ir.actions.act_window">
+            <field name="name">Sensores</field>
+            <field name="res_model">boiler.sensor</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+    </data>
+</odoo>

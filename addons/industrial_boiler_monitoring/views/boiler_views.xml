@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- VISTA DE ÁRBOL: Calderas -->
+        <record id="boiler_list_view" model="ir.ui.view">
+            <field name="name">boiler.boiler.tree</field>
+            <field name="model">boiler.boiler</field>
+            <field name="arch" type="xml">
+                <tree string="Calderas" decoration-danger="state == 'alarm'" decoration-warning="active_alerts > 0">
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="state"/>
+                    <field name="temperature"/>
+                    <field name="pressure"/>
+                    <field name="active_alerts"/>
+                    <field name="last_reading_time"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- VISTA DE FORMULARIO: Calderas -->
+        <record id="boiler_form_view" model="ir.ui.view">
+            <field name="name">boiler.boiler.form</field>
+            <field name="model">boiler.boiler</field>
+            <field name="arch" type="xml">
+                <form string="Caldera Industrial">
+                    <header>
+                        <button name="action_start_operation" string="Iniciar Operación" type="object" invisible="state != 'idle'" class="oe_highlight"/>
+                        <button name="action_stop_operation" string="Detener" type="object" invisible="state != 'running'"/>
+                        <button name="action_schedule_maintenance" string="Programar Mantenimiento" type="object" class="oe_highlight"/>
+                        <field name="state" widget="statusbar" options="{'clickable': False}"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="Nombre de la Caldera"/>
+                            </h1>
+                        </div>
+                        <notebook>
+                            <!-- Información Básica -->
+                            <page string="Información General">
+                                <group>
+                                    <group>
+                                        <field name="code"/>
+                                        <field name="manufacturer"/>
+                                        <field name="model"/>
+                                        <field name="serial_number"/>
+                                        <field name="installation_date"/>
+                                    </group>
+                                    <group>
+                                        <field name="location"/>
+                                        <field name="company_id"/>
+                                        <field name="fuel_type"/>
+                                        <field name="active"/>
+                                    </group>
+                                </group>
+                                <field name="description" placeholder="Descripción general de la caldera"/>
+                            </page>
+
+                            <!-- Especificaciones Técnicas -->
+                            <page string="Especificaciones Técnicas">
+                                <group>
+                                    <group>
+                                        <field name="max_temperature"/>
+                                        <field name="min_temperature"/>
+                                        <field name="max_pressure"/>
+                                    </group>
+                                    <group>
+                                        <field name="capacity_liters"/>
+                                        <field name="efficiency_percentage"/>
+                                        <field name="fuel_consumption_daily"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Monitoreo Actual -->
+                            <page string="Monitoreo Actual">
+                                <group>
+                                    <group>
+                                        <field name="temperature" widget="gauge" options="{'style':'width: 250px;'}"/>
+                                        <field name="pressure" widget="gauge" options="{'style':'width: 250px;'}"/>
+                                    </group>
+                                    <group>
+                                        <field name="last_reading_time"/>
+                                        <field name="active_alerts" widget="badge"/>
+                                        <field name="next_maintenance"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Sensores -->
+                            <page string="Sensores">
+                                <field name="sensor_ids" nolabel="1">
+                                    <tree editable="bottom">
+                                        <field name="name"/>
+                                        <field name="sensor_type"/>
+                                        <field name="unit_of_measure"/>
+                                        <field name="last_reading_value"/>
+                                        <field name="state"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                            <!-- Alertas -->
+                            <page string="Alertas">
+                                <field name="alert_ids" nolabel="1">
+                                    <tree>
+                                        <field name="alert_type"/>
+                                        <field name="severity"/>
+                                        <field name="description"/>
+                                        <field name="state"/>
+                                        <field name="alert_datetime"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                            <!-- Mantenimiento -->
+                            <page string="Mantenimiento">
+                                <field name="maintenance_ids" nolabel="1">
+                                    <tree>
+                                        <field name="name"/>
+                                        <field name="maintenance_type"/>
+                                        <field name="scheduled_date"/>
+                                        <field name="state"/>
+                                        <field name="assigned_technician_id"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                            <!-- Notas -->
+                            <page string="Notas">
+                                <field name="notes" nolabel="1" placeholder="Notas adicionales..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_ids" widget="mail_thread" options="{'post_refresh': 'recipients'}"/>
+                        <field name="activity_ids" widget="mail_activity"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- VISTA DE BÚSQUEDA: Calderas -->
+        <record id="boiler_search_view" model="ir.ui.view">
+            <field name="name">boiler.boiler.search</field>
+            <field name="model">boiler.boiler</field>
+            <field name="arch" type="xml">
+                <search string="Buscar Calderas">
+                    <field name="name" string="Nombre o Código"/>
+                    <field name="manufacturer"/>
+                    <field name="location"/>
+                    <separator/>
+                    <filter string="Activas" name="active_boilers" domain="[('active', '=', True)]"/>
+                    <filter string="En Operación" name="running" domain="[('state', '=', 'running')]"/>
+                
+                    <filter string="Mantenimiento Vencido" name="overdue_maintenance" domain="[('next_maintenance', '&lt;', context_today())]"/>
+
+                </search>
+            </field>
+        </record>
+
+        <!-- ACCIÓN: Calderas -->
+        <record id="boiler_action" model="ir.actions.act_window">
+            <field name="name">Calderas</field>
+            <field name="res_model">boiler.boiler</field>
+            <field name="view_mode">tree,form</field>
+            <field name="context">{}</field>
+        </record>
+    </data>
+</odoo>

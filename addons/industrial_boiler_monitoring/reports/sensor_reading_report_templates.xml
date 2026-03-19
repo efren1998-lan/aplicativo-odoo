@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- REPORTE DE LECTURAS DE SENSORES -->
+        <record id="sensor_reading_report_action" model="ir.actions.report">
+            <field name="name">Reporte de Lecturas de Sensores</field>
+            <field name="model">boiler.sensor.reading</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">industrial_boiler_monitoring.sensor_reading_report_template</field>
+            <field name="print_report_name">'Reporte Lecturas - ' + context_today().strftime('%Y-%m-%d')</field>
+        </record>
+
+        <!-- TEMPLATE REPORTE DE LECTURAS -->
+        <template id="sensor_reading_report_template">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h1>Reporte de Lecturas de Sensores</h1>
+                        
+                        <table class="table table-bordered table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Caldera</th>
+                                    <th>Sensor</th>
+                                    <th>Tipo</th>
+                                    <th>Fecha/Hora</th>
+                                    <th>Valor</th>
+                                    <th>Unidad</th>
+                                    <th>Válida</th>
+                                    <th>Atípica</th>
+                                    <th>Variación (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="docs" t-as="reading">
+                                    <tr>
+                                        <td t-field="reading.boiler_id.name"/>
+                                        <td t-field="reading.sensor_id.name"/>
+                                        <td t-field="reading.sensor_id.sensor_type"/>
+                                        <td t-field="reading.reading_datetime" t-options="{'widget': 'datetime'}"/>
+                                        <td>
+                                            <strong t-field="reading.value"/>
+                                        </td>
+                                        <td t-field="reading.unit"/>
+                                        <td>
+                                            <span t-if="reading.is_valid" class="badge badge-success">Sí</span>
+                                            <span t-else="" class="badge badge-danger">No</span>
+                                        </td>
+                                        <td>
+                                            <span t-if="reading.is_outlier" class="badge badge-warning">Sí</span>
+                                            <span t-else="" class="badge badge-success">No</span>
+                                        </td>
+                                        <td t-field="reading.variance_percentage"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h2>Resumen Estadístico</h2>
+                        <t t-set="boilers" t-value="docs.mapped('boiler_id').unique()"/>
+                        <t t-foreach="boilers" t-as="boiler">
+                            <h3 t-field="boiler.name"/>
+                            <t t-set="boiler_readings" t-value="docs.filtered(lambda r: r.boiler_id == boiler)"/>
+                            <p>
+                                <strong>Total de lecturas:</strong>
+                                <t t-esc="len(boiler_readings)"/>
+                            </p>
+                            <p>
+                                <strong>Lecturas válidas:</strong>
+                                <t t-esc="len(boiler_readings.filtered(lambda r: r.is_valid))"/>
+                            </p>
+                            <p>
+                                <strong>Lecturas atípicas:</strong>
+                                <t t-esc="len(boiler_readings.filtered(lambda r: r.is_outlier))"/>
+                            </p>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

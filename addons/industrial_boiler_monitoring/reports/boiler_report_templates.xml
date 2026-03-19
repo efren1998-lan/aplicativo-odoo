@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- REPORTE DE CALDERAS -->
+        <record id="boiler_report_action" model="ir.actions.report">
+            <field name="name">Reporte de Calderas</field>
+            <field name="model">boiler.boiler</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">industrial_boiler_monitoring.boiler_report_template</field>
+            <field name="print_report_name">'Reporte Calderas - ' + (object.name or 'Nuevo').replace('/', '')</field>
+        </record>
+
+        <!-- TEMPLATE REPORTE DE CALDERAS -->
+        <template id="boiler_report_template">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h1>Reporte de Calderas Industriales</h1>
+                        
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Código</th>
+                                    <th>Estado</th>
+                                    <th>Temperatura (°C)</th>
+                                    <th>Presión (bar)</th>
+                                    <th>Alertas Activas</th>
+                                    <th>Próximo Mantenimiento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="docs" t-as="boiler">
+                                    <tr>
+                                        <td>
+                                            <strong t-field="boiler.name"/>
+                                        </td>
+                                        <td t-field="boiler.code"/>
+                                        <td>
+                                            <span t-field="boiler.state" class="badge badge-info"/>
+                                        </td>
+                                        <td t-field="boiler.temperature"/>
+                                        <td t-field="boiler.pressure"/>
+                                        <td>
+                                            <span t-field="boiler.active_alerts" class="badge badge-danger"/>
+                                        </td>
+                                        <td t-field="boiler.next_maintenance"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h2>Detalles Técnicos</h2>
+                        <t t-foreach="docs" t-as="boiler">
+                            <h3 t-field="boiler.name"/>
+                            <div class="row">
+                                <div class="col-6">
+                                    <p>
+                                        <strong>Fabricante:</strong>
+                                        <t t-field="boiler.manufacturer"/>
+                                    </p>
+                                    <p>
+                                        <strong>Modelo:</strong>
+                                        <t t-field="boiler.model"/>
+                                    </p>
+                                    <p>
+                                        <strong>Número de Serie:</strong>
+                                        <t t-field="boiler.serial_number"/>
+                                    </p>
+                                    <p>
+                                        <strong>Fecha de Instalación:</strong>
+                                        <t t-field="boiler.installation_date"/>
+                                    </p>
+                                </div>
+                                <div class="col-6">
+                                    <p>
+                                        <strong>Temperatura Máxima:</strong>
+                                        <t t-field="boiler.max_temperature"/>°C
+                                    </p>
+                                    <p>
+                                        <strong>Presión Máxima:</strong>
+                                        <t t-field="boiler.max_pressure"/> bar
+                                    </p>
+                                    <p>
+                                        <strong>Capacidad:</strong>
+                                        <t t-field="boiler.capacity_liters"/> L
+                                    </p>
+                                    <p>
+                                        <strong>Eficiencia:</strong>
+                                        <t t-field="boiler.efficiency_percentage"/>%
+                                    </p>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>
